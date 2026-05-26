@@ -56,6 +56,10 @@ data:
     {{- if $sans }}
     server_sans = [{{- range $i, $san := $sans }}{{ if $i }}, {{ end }}{{ $san | quote }}{{- end }}]
     {{- end }}
+    {{- if and (gt (int .Values.server.grpcRateLimit.requests) 0) (gt (int .Values.server.grpcRateLimit.windowSeconds) 0) }}
+    grpc_rate_limit_requests       = {{ .Values.server.grpcRateLimit.requests }}
+    grpc_rate_limit_window_seconds = {{ .Values.server.grpcRateLimit.windowSeconds }}
+    {{- end }}
 
     {{- if not .Values.server.disableTls }}
 

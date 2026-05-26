@@ -119,6 +119,38 @@ tests:
           path: data["gateway.toml"]
           pattern: '(?ms)\[openshell\.gateway\.auth\].*?allow_unauthenticated_users\s*=\s*true'
 
+  - it: omits the gRPC rate limit by default
+    template: templates/gateway-config.yaml
+    asserts:
+      - notMatchRegex:
+          path: data["gateway.toml"]
+          pattern: 'grpc_rate_limit_requests\s*='
+      - notMatchRegex:
+          path: data["gateway.toml"]
+          pattern: 'grpc_rate_limit_window_seconds\s*='
+
+  - it: renders the gRPC rate limit under [openshell.gateway] when both values are positive
+    template: templates/gateway-config.yaml
+    set:
+      server.grpcRateLimit.requests: 120
+      server.grpcRateLimit.windowSeconds: 60
+    asserts:
+      - matchRegex:
+          path: data["gateway.toml"]
+          pattern: '(?ms)\[openshell\.gateway\].*?grpc_rate_limit_requests\s*=\s*120'
+      - matchRegex:
+          path: data["gateway.toml"]
+          pattern: '(?ms)\[openshell\.gateway\].*?grpc_rate_limit_window_seconds\s*=\s*60'
+
+  - it: omits the gRPC rate limit when only one value is set
+    template: templates/gateway-config.yaml
+    set:
+      server.grpcRateLimit.requests: 120
+    asserts:
+      - notMatchRegex:
+          path: data["gateway.toml"]
+          pattern: 'grpc_rate_limit_requests\s*='
+
   - it: uses the configured existing sandbox service account name
     template: templates/gateway-config.yaml
     set:
